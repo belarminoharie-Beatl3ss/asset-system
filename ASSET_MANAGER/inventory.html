@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{display:flex;background:#eef2f7;}
+
+.sidebar{
+    width:240px;
+    min-height:100vh;
+    background:#0d3b82;
+    color:#fff;
+    padding:18px;
+}
+
+.brand{font-size:22px;font-weight:bold;margin-bottom:20px;}
+
+.menu a{
+    display:block;
+    color:#dbe8ff;
+    text-decoration:none;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:6px;
+}
+
+.menu a:hover,.active{background:#1e58ad;}
+
+.main{flex:1;}
+
+.topbar{
+    height:60px;
+    background:#0d3b82;
+    color:white;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:0 20px;
+}
+
+.content{padding:20px;}
+
+h1{margin-bottom:20px;}
+
+.form-panel{
+    display:grid;
+    grid-template-columns:repeat(6,1fr) auto;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.form-panel input, .form-panel select{
+    padding:10px;
+    border:1px solid #ccd6e0;
+    border-radius:8px;
+}
+
+button{
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+}
+
+.add-btn{background:#f97316;}
+.borrow-btn{background:#16a34a;}
+.return-btn{background:#f59e0b;}
+.delete-btn{background:#dc2626;}
+
+table{
+    width:100%;
+    background:#fff;
+    border-collapse:collapse;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #e5eaf0;
+}
+
+th{background:#f8fafc;}
+
+.available{color:green;font-weight:bold;}
+.not-available{color:red;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="brand">ASSET MANAGER</div>
+    <div class="menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#" class="active">Inventory</a>
+        <a href="borrowers.html">Borrowers</a>
+        <a href="reports.html">Reports</a>
+        <a href="requests.html">Requests</a>
+    </div>
+</div>
+
+<div class="main">
+
+<div class="topbar">Inventory Manager</div>
+
+<div class="content">
+
+<h1>Inventory</h1>
+
+<div class="form-panel">
+    <input id="name" placeholder="Asset Name">
+    
+    <select id="type">
+        <option value="">Type</option>
+        <option>Laptop</option>
+        <option>Monitor</option>
+        <option>Printer</option>
+        <option>Projector</option>
+    </select>
+
+    <input id="inches" placeholder="Inches (e.g. 24)">
+
+    <select id="status">
+        <option value="Available">Available</option>
+        <option value="Not Available">Not Available</option>
+    </select>
+
+    <input id="owner" placeholder="Assigned to">
+
+    <button class="add-btn" onclick="addAsset()">+ Add</button>
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Asset Name</th>
+    <th>Type</th>
+    <th>Inches</th>
+    <th>Status</th>
+    <th>Owner</th>
+    <th>Date</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+let assets = JSON.parse(localStorage.getItem("assets")) || [];
+
+/* DISPLAY */
+function display(){
+    let table = document.getElementById("table");
+    table.innerHTML = "";
+
+    assets.forEach((a,i)=>{
+        table.innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${a.name}</td>
+            <td>${a.type}</td>
+            <td>${a.inches}"</td>
+            <td class="${a.status === 'Available' ? 'available' : 'not-available'}">
+                ${a.status}
+            </td>
+            <td>${a.owner}</td>
+            <td>${a.date}</td>
+            <td>
+                ${a.status==="Available"
+                ? `<button class="borrow-btn" onclick="borrow(${i})">Borrow</button>`
+                : `<button class="return-btn" onclick="returnAsset(${i})">Return</button>`}
+                <button class="delete-btn" onclick="removeAsset(${i})">Delete</button>
+            </td>
+        </tr>`;
+    });
+
+    localStorage.setItem("assets", JSON.stringify(assets));
+}
+
+/* ADD */
+function addAsset(){
+    let name = document.getElementById("name").value;
+    let type = document.getElementById("type").value;
+    let inches = document.getElementById("inches").value;
+    let status = document.getElementById("status").value;
+    let owner = document.getElementById("owner").value;
+
+    if(!name || !type || !inches){
+        alert("Fill required fields");
+        return;
+    }
+
+    assets.push({
+        name, type, inches, status, owner,
+        date:new Date().toLocaleString()
+    });
+
+    document.getElementById("name").value="";
+    document.getElementById("type").value="";
+    document.getElementById("inches").value="";
+    document.getElementById("owner").value="";
+
+    display();
+}
+
+/* BORROW */
+function borrow(i){
+    assets[i].status="Not Available";
+    assets[i].date=new Date().toLocaleString();
+    display();
+}
+
+/* RETURN */
+function returnAsset(i){
+    assets[i].status="Available";
+    assets[i].date=new Date().toLocaleString();
+    display();
+}
+
+/* DELETE */
+function removeAsset(i){
+    assets.splice(i,1);
+    display();
+}
+
+/* INIT */
+display();
+</script>
+
+</body>
+</html>

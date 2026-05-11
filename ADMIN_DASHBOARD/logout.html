@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - History</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+body{display:flex;background:#eef2f7;}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    min-height:100vh;
+    background:#0d3b82;
+    color:#fff;
+    padding:18px 12px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:26px;
+    font-weight:bold;
+    margin-bottom:25px;
+}
+
+.brand span{
+    font-size:14px;
+    letter-spacing:2px;
+}
+
+.menu a{
+    display:block;
+    color:#dbe8ff;
+    text-decoration:none;
+    padding:14px 16px;
+    border-radius:8px;
+    margin-bottom:6px;
+}
+
+.menu a:hover, .menu a.active{
+    background:#1e58ad;
+    color:#fff;
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+/* TOPBAR */
+.topbar{
+    height:64px;
+    background:#0d3b82;
+    color:white;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:0 24px;
+    gap:18px;
+}
+
+.profile{
+    background:#163f7d;
+    padding:8px 14px;
+    border-radius:8px;
+}
+
+/* CONTENT */
+.content{
+    padding:24px;
+}
+
+.content h1{
+    font-size:40px;
+    color:#1f2d3d;
+    margin-bottom:24px;
+}
+
+/* STATS */
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:24px;
+}
+
+.card{
+    background:#fff;
+    border-radius:12px;
+    padding:22px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    text-align:center;
+}
+
+.card h2{
+    font-size:34px;
+    color:#243447;
+}
+
+.card p{
+    color:#7b8a9a;
+    margin-top:8px;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    background:#fff;
+    border-collapse:collapse;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+th,td{
+    padding:14px;
+    text-align:center;
+    border-bottom:1px solid #e5eaf0;
+}
+
+th{
+    background:#f8fafc;
+    color:#445566;
+}
+
+/* BUTTONS */
+button{
+    padding:6px 10px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+}
+
+.edit-btn{background:#2563eb;}
+.delete-btn{background:#dc2626;}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="brand">☰ <span>ADMIN</span></div>
+
+    <div class="menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="users.html">Users</a>
+        <a href="assets.html">Assets</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="#" class="active">History</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="topbar">
+        <span>🔔</span>
+        <div class="profile" id="userName">Admin</div>
+    </div>
+
+    <div class="content">
+
+        <h1>Customer History</h1>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="card"><h2 id="totalRecords">0</h2><p>Total Records</p></div>
+            <div class="card"><h2 id="borrowCount">0</h2><p>Borrowed</p></div>
+            <div class="card"><h2 id="returnCount">0</h2><p>Returned</p></div>
+            <div class="card"><h2 id="userCount">0</h2><p>Users</p></div>
+        </div>
+
+        <!-- TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Asset</th>
+                    <th>Action</th>
+                    <th>Date</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+        </table>
+
+    </div>
+</div>
+
+<script>
+
+/* 🔐 LOGIN CHECK (IMPORTANT) */
+if(localStorage.getItem("isLoggedIn") !== "true"){
+    window.location.href = "login.html";
+}
+
+/* LOAD DATA */
+let history = JSON.parse(localStorage.getItem('history')) || [];
+
+/* DISPLAY */
+function displayHistory(){
+
+    const tbody = document.getElementById("historyTable");
+    tbody.innerHTML = "";
+
+    let borrow = 0;
+    let returned = 0;
+
+    history.forEach((h,i)=>{
+
+        if(h.action === "Borrow") borrow++;
+        if(h.action === "Return") returned++;
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${h.user || "Unknown"}</td>
+            <td>${h.asset}</td>
+            <td>${h.action}</td>
+            <td>${h.date}</td>
+            <td>
+                <button class="edit-btn" onclick="editHistory(${i})">Edit</button>
+                <button class="delete-btn" onclick="deleteHistory(${i})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("totalRecords").innerText = history.length;
+    document.getElementById("borrowCount").innerText = borrow;
+    document.getElementById("returnCount").innerText = returned;
+
+    document.getElementById("userCount").innerText =
+        new Set(history.map(h => h.user)).size;
+
+    localStorage.setItem("history", JSON.stringify(history));
+}
+
+/* EDIT */
+function editHistory(i){
+    let user = prompt("Edit user", history[i].user);
+    let action = prompt("Edit action (Borrow/Return)", history[i].action);
+
+    if(user && action){
+        history[i].user = user;
+        history[i].action = action;
+        history[i].date = new Date().toLocaleString();
+        displayHistory();
+    }
+}
+
+/* DELETE */
+function deleteHistory(i){
+    if(confirm("Delete this record?")){
+        history.splice(i,1);
+        displayHistory();
+    }
+}
+
+/* 🔐 COMPLETE LOGOUT */
+function logout(){
+    if(confirm("Do you want to logout?")){
+
+        localStorage.removeItem("currentUser");
+        localStorage.removeItem("isLoggedIn");
+        sessionStorage.clear();
+
+        window.location.href = "login.html";
+    }
+}
+
+/* INIT */
+displayHistory();
+
+</script>
+
+</body>
+</html>

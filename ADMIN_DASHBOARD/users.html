@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Users</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+body{display:flex;background:#eef2f7;}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    min-height:100vh;
+    background:#0d3b82;
+    color:#fff;
+    padding:18px 12px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:26px;
+    font-weight:bold;
+    margin-bottom:25px;
+}
+
+.brand span{
+    font-size:14px;
+    letter-spacing:2px;
+}
+
+.menu a{
+    display:block;
+    color:#dbe8ff;
+    text-decoration:none;
+    padding:14px 16px;
+    border-radius:8px;
+    margin-bottom:6px;
+}
+
+.menu a:hover, .menu a.active{
+    background:#1e58ad;
+    color:#fff;
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+/* TOPBAR */
+.topbar{
+    height:64px;
+    background:#0d3b82;
+    color:white;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:0 24px;
+    gap:18px;
+}
+
+.profile{
+    background:#163f7d;
+    padding:8px 14px;
+    border-radius:8px;
+}
+
+/* CONTENT */
+.content{
+    padding:24px;
+}
+
+.content h1{
+    font-size:40px;
+    color:#1f2d3d;
+    margin-bottom:24px;
+}
+
+/* FORM */
+.form-box{
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    margin-bottom:24px;
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+    gap:12px;
+}
+
+input{
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+button{
+    padding:10px 14px;
+    border:none;
+    border-radius:6px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    background:#fff;
+    border-collapse:collapse;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+th,td{
+    padding:14px;
+    text-align:center;
+    border-bottom:1px solid #e5eaf0;
+}
+
+th{
+    background:#f8fafc;
+    color:#445566;
+}
+
+.delete-btn{
+    background:#dc2626;
+    padding:6px 10px;
+    border:none;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.edit-btn{
+    background:#16a34a;
+    padding:6px 10px;
+    border:none;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="brand">☰ <span>ADMIN</span></div>
+
+    <div class="menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#" class="active">Users</a>
+        <a href="#" onclick="goAssets()">Assets</a>
+        <a href="#" onclick="goTransactions()">Transactions</a>
+        <a href="history.html">History</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="topbar">
+        <span>🔔</span>
+        <div class="profile">Admin</div>
+    </div>
+
+    <div class="content">
+
+        <h1>Users</h1>
+
+        <!-- ADD USER FORM -->
+        <form action="add_user.php" method="POST">
+
+       <input type="text" name="username" placeholder="Username" required>
+
+       <select name="role" required>
+        <option value="">Select Role</option>
+        <option value="Admin">Admin</option>
+        <option value="Asset Manager">Asset Manager</option>
+       </select>
+
+    <button type="submit" name="add">Add User</button>
+
+</form>
+
+        <!-- TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+            <tbody id="userTable"></tbody>
+        </table>
+
+    </div>
+</div>
+
+<script>
+
+/* LOAD USERS */
+let users = JSON.parse(localStorage.getItem('users')) || [];
+
+/* DISPLAY USERS */
+function displayUsers(){
+    const tbody = document.getElementById("userTable");
+    tbody.innerHTML = "";
+
+    users.forEach((u,i)=>{
+        tbody.innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${u.name}</td>
+            <td>${u.role}</td>
+            <td>
+                <button class="edit-btn" onclick="editUser(${i})">Edit</button>
+                <button class="delete-btn" onclick="deleteUser(${i})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+}
+
+/* ADD USER */
+function addUser(){
+    let name = document.getElementById("username").value.trim();
+    let role = document.getElementById("role").value.trim();
+
+    if(name && role){
+        users.push({name, role});
+        document.getElementById("username").value = "";
+        document.getElementById("role").value = "";
+        displayUsers();
+    }
+}
+
+/* EDIT USER */
+function editUser(i){
+    let name = prompt("Edit username", users[i].name);
+    let role = prompt("Edit role", users[i].role);
+
+    if(name && role){
+        users[i].name = name;
+        users[i].role = role;
+        displayUsers();
+    }
+}
+
+/* DELETE USER */
+function deleteUser(i){
+    if(confirm("Delete this user?")){
+        users.splice(i,1);
+        displayUsers();
+    }
+}
+
+/* NAVIGATION */
+function goAssets(){ alert("Assets page"); }
+function goTransactions(){ alert("Transactions page"); }
+
+/* LOGOUT */
+function logout(){
+    if(confirm("Do you want to logout?")){
+        location.href = "login.html";
+    }
+}
+
+/* INIT */
+displayUsers();
+
+</script>
+
+</body>
+</html>

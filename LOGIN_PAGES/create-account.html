@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:url("photo-1497215728101-856f4ea42174.avif") no-repeat center center/cover;
+}
+
+.container{text-align:center;}
+
+h1{
+    color:white;
+    margin-bottom:25px;
+    text-shadow:2px 2px 5px black;
+}
+
+.box{
+    width:500px;
+    background:rgba(255,255,255,0.88);
+    padding:40px;
+    border-radius:20px;
+}
+
+input, select{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    font-size:18px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    color:white;
+    font-size:18px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.save-btn{background:#27ae60;}
+.back-btn{background:#3498db;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Office Asset Tracking System</h1>
+    <div class="box">
+        <h2>Create Account</h2>
+
+        <input type="text" id="newUsername" placeholder="Username">
+
+        <input type="password" id="newPassword" placeholder="Password">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password">
+
+        <!-- ✅ ROLE SELECT ADDED -->
+        <select id="role">
+            <option value="">Select Role</option>
+            <option value="Employee">Employee</option>
+            <option value="Asset Manager">Asset Manager</option>
+        </select>
+
+        <button class="save-btn" onclick="saveAccount()">Create Account</button>
+        <button class="back-btn" onclick="goBack()">Return to Dashboard</button>
+    </div>
+</div>
+
+<script>
+function saveAccount(){
+    let user = document.getElementById("newUsername").value;
+    let pass = document.getElementById("newPassword").value;
+    let confirm = document.getElementById("confirmPassword").value;
+     let role = document.getElementById("role").value;
+
+    if(user === "" || pass === "" || role === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    if(pass !== confirm){
+        alert("Passwords do not match");
+        return;
+    }
+
+    // Save all data
+    localStorage.setItem("username", user);
+    localStorage.setItem("password", pass);
+    localStorage.setItem("role", role);
+
+    alert("Account created successfully");
+    window.location.href = "login.html";
+}
+
+function goBack(){
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borrowers</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{display:flex;background:#eef2f7;}
+
+.sidebar{
+    width:240px;
+    min-height:100vh;
+    background:#0d3b82;
+    color:#fff;
+    padding:18px;
+}
+
+.brand{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.menu a{
+    display:block;
+    color:#dbe8ff;
+    text-decoration:none;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:6px;
+}
+
+.menu a:hover,.active{
+    background:#1e58ad;
+}
+
+.main{flex:1;}
+
+.topbar{
+    height:60px;
+    background:#0d3b82;
+    color:white;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:0 20px;
+}
+
+.content{padding:20px;}
+
+h1{margin-bottom:20px;}
+
+.search-box{
+    margin-bottom:15px;
+}
+
+.search-box input{
+    padding:10px;
+    width:250px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+table{
+    width:100%;
+    background:#fff;
+    border-collapse:collapse;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #e5eaf0;
+}
+
+th{background:#f8fafc;}
+
+button{
+    padding:6px 10px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+}
+
+.return-btn{background:#f59e0b;}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="brand">ASSET MANAGER</div>
+    <div class="menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="#" class="active">Borrowers</a>
+        <a href="reports.html">Reports</a>
+        <a href="requests.html">Requests</a>
+        <a href="login.html">Logout</a>
+    </div>
+</div>
+
+<div class="main">
+
+<div class="topbar">Borrowers</div>
+
+<div class="content">
+
+<h1>Borrowers List</h1>
+
+<div class="search-box">
+    <input type="text" id="search" placeholder="Search borrower..." onkeyup="filter()">
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Asset</th>
+    <th>Type</th>
+    <th>Date Borrowed</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+let assets = JSON.parse(localStorage.getItem("assets")) || [];
+let filtered = [];
+
+function display(data){
+    let table = document.getElementById("table");
+    table.innerHTML = "";
+
+    data.forEach((a,i)=>{
+        table.innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${a.owner}</td>
+            <td>${a.name}</td>
+            <td>${a.type}</td>
+            <td>${a.date}</td>
+            <td>
+                <button class="return-btn" onclick="returnAsset(${i})">Return</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function loadBorrowers(){
+    filtered = assets.filter(a => a.status === "Borrowed");
+    display(filtered);
+}
+
+function filter(){
+    let text = document.getElementById("search").value.toLowerCase();
+
+    let result = filtered.filter(a =>
+        a.owner.toLowerCase().includes(text) ||
+        a.name.toLowerCase().includes(text)
+    );
+
+    display(result);
+}
+
+function returnAsset(i){
+    let borrowedList = assets.filter(a => a.status === "Borrowed");
+    let asset = borrowedList[i];
+
+    let index = assets.findIndex(a =>
+        a.name === asset.name &&
+        a.owner === asset.owner &&
+        a.date === asset.date
+    );
+
+    if(index !== -1){
+        assets[index].status = "Available";
+        assets[index].date = new Date().toLocaleString();
+    }
+
+    localStorage.setItem("assets", JSON.stringify(assets));
+    loadBorrowers();
+}
+
+loadBorrowers();
+</script>
+
+</body>
+</html>
